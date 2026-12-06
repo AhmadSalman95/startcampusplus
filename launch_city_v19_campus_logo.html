@@ -1022,11 +1022,48 @@ const stationLightPalettes = [["#6ac6bc", "#3c7a75"], ["#6ac6bc", "#3c7a75"], ["
   function infoCable(m, travel, elapsed, t) {
     const z = m.z - travel; if (z < 2.4 || z > 85) return;
     const age = infoAge(m.index, elapsed), p = infoPower(age), colors = stationLightPalettes[m.index];
-    const start = roadX(m.z - .65), sign = Math.sign(m.a - start);
-    const pts = [[start, .978, z - 1.1], [start + sign * .42, .978, z - 1.1], [m.a - sign * .52, .978, z - .52], [m.a, .978, z - .52]];
-    const pp = pts.map(([a, b, z]) =>
-        project(a, b + GROUND_OFFSET, z)
-    );
+
+
+    const startZ = z - 2.3;
+
+    // الاتصال الدقيق بمنتصف الطريق
+    const startX = roadX(travel + startZ);
+
+    // الاتصال بقاعدة اللوحة
+    const endX = m.a;
+    const endZ = z;
+
+    const segments = 8;
+    const amplitude = .20;
+
+    const pts = [];
+
+    for (let i = 0; i <= segments; i++) {
+
+        const u = i / segments;
+
+        const px = startX + (endX - startX) * u;
+        const pz = startZ + (endZ - startZ) * u;
+
+        // تعريج السلك على كامل المسار
+        const zigzag = (i === 0 || i === segments)
+            ? 0
+            : (i % 2 === 0 ? amplitude : -amplitude);
+
+        pts.push([
+            px,
+            .97,
+            pz + zigzag
+        ]);
+    }
+
+    const pp = pts.map(q => project(...q));
+
+
+
+
+
+
     x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
     path(pp, '#3c79746e', 1.1);
     if (age >= 0) {
