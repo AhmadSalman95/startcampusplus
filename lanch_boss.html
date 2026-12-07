@@ -5,6 +5,24 @@
 <script src="source/js/readconatins.js" defer></script>
 <title data-text="title"></title>
 <style>
+
+
+@font-face {
+    font-family: "Cairo";
+    src: url("source/fonts/Cairo-Regular.ttf")
+         format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Cairo";
+    src: url("source/fonts/Cairo-Bold.ttf")
+         format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
   :root {
     --psau-green: #3c7974;
     --psau-green-deep: #152928;
@@ -26,7 +44,7 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    font-family: "Neo Sans Arabic", "Cairo", Tahoma, Arial, sans-serif;
+    font-family:"Cairo", Tahoma, Arial, sans-serif;
     background: #060b0b;
 }
 
@@ -315,7 +333,7 @@
     left: 2%;
     text-align: left;
     color: #bbe3e7;
-    font-size: clamp(11px, .9cqw, 15px);
+    font-size: clamp(12px, 0.885cqw, 22px);
     /* letter-spacing: .16em; */
     text-transform: none;
     pointer-events: none;
@@ -606,7 +624,7 @@ function playSound(name, volume = 0.7) {
   function drawRoadNumber(p, e, travel, t) {
     const u = clamp((e - p.start) / (p.end - p.start), 0, 1); const fade = smooth(Math.min(1, u / .10, (1 - u) / .14)); if (fade <= 0) return;
     const z = 3.5 - 0.5 * smooth(u), a = roadX(travel + z), floor = project(a, .96, z), size = clamp(H * .54 / (z + 1), H * .095, H * .16); let nx = floor[0], ny = floor[1] - size * .48;
-    x.save(); x.globalAlpha = fade; glow(...floor, size * 1.05, '#6ac7bd70'); ring(...floor, size * .58, .27, '#bbe3e7b0', 1.6); glow(nx, ny, size * 1.12, '#bbe3e748'); bolt(nx, ny, size * .73, t); x.font = `bold ${size}px Cairo, "Neo Sans Arabic", Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#6ac7bd'; x.shadowBlur = 22; x.strokeStyle = '#bbe3e7'; x.lineWidth = 1.5; x.strokeText(p.num, nx, ny); x.fillStyle = '#f1f9f7'; x.fillText(p.num, nx, ny); x.restore();
+    x.save(); x.globalAlpha = fade; glow(...floor, size * 1.05, '#6ac7bd70'); ring(...floor, size * .58, .27, '#bbe3e7b0', 1.6); glow(nx, ny, size * 1.12, '#bbe3e748'); bolt(nx, ny, size * .73, t); x.font = `bold ${size}px Cairo, Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#6ac7bd'; x.shadowBlur = 22; x.strokeStyle = '#bbe3e7'; x.lineWidth = 1.5; x.strokeText(p.num, nx, ny); x.fillStyle = '#f1f9f7'; x.fillText(p.num, nx, ny); x.restore();
   }
   function stageGlow(z, a, t, offset = 0) {
 
@@ -907,7 +925,7 @@ if (im && im.complete && im.naturalWidth > 0) {
 
 const [title, words] = communityTitles[index];
 
-const face = '"Neo Sans Arabic", Cairo, Arial, sans-serif';
+const face = 'Cairo, Arial, sans-serif';
 
 
 function textFit(text, y, size, maxw, color) {
@@ -1113,7 +1131,20 @@ x.restore();
         glow(ox, oy, H * (.4 + b * .3), '#bbe3e766');
       //  for (let j = 0; j < 8; j++)ring(ox, oy, H * (.03 + b * .48 + j * .05), .6, `rgba(187,227,231,${Math.max(0, .65 - b * .28)})`, 2);
         for (let i = 0; i < 1500; i++) { let a = rand(i * 5) * Math.PI * 2, r = (.1 + rand(i * 5 + 1)) * H * b * .85; let X = ox + Math.cos(a) * r, Y = oy + Math.sin(a) * r * .65; x.fillStyle = i % 4 === 0 ? green : gold; x.globalAlpha = Math.max(0, 1 - b * .38) * rand(i + 17); x.fillRect(X, Y, 1 + rand(i + 22) * 3, 1 + rand(i + 22) * 3) } x.globalAlpha = 1; } if (elapsed > LAUNCH_TIME + 2.6) $('final').classList.remove('hidden'); if (elapsed >= END_TIME) { mode = 2; document.body.classList.remove('running') } } } if (mode === 2) { glow(W / 2, H * .48, H * .20, '#6ac7bd15'); } x.restore(); requestAnimationFrame(frame)
-  } requestAnimationFrame(frame); const oldReset = reset; reset = function () { window.burst = false; oldReset() };
+  }
+
+// requestAnimationFrame(frame);
+Promise.all([
+    document.fonts.load('400 20px "Cairo"'),
+    document.fonts.load('700 20px "Cairo"')
+]).then(() => {
+    requestAnimationFrame(frame);
+}).catch(error => {
+    console.error(error);
+    requestAnimationFrame(frame);
+});
+const oldReset = reset; reset = function () { window.burst = false; oldReset() };
+
   function save() { let d = { n: $('n').value, g: $('g').value, p: $('p').value }; apply(d); try { localStorage.setItem('signature', JSON.stringify(d)) } catch (e) { } $('settings').close() } function apply(d) { $('name').textContent = $('finalName').textContent = $('n').value = d.n; $('tag').textContent = $('g').value = d.g; $('patron').textContent = $('p').value = d.p } try { let d = JSON.parse(localStorage.getItem('signature')); if (d) apply(d) } catch (e) { } function loadLogo(input, target) { $(input).onchange = () => { let f = $(input).files[0]; if (!f) return; let r = new FileReader(); r.onload = () => { setLogo(target, r.result); try { localStorage.setItem('signature-' + target, r.result) } catch (e) { } }; r.readAsDataURL(f) }; try { let v = localStorage.getItem('signature-' + target); if (v) setLogo(target, v) } catch (e) { } } function setLogo(target, url) { if (target === 'logo') { $('logo').src = url; $('logo').hidden = false } else { let im = new Image(); im.src = url; $('uLogo').replaceChildren(im) } } loadLogo('ul', 'uLogo'); loadLogo('cl', 'logo');
   
   
